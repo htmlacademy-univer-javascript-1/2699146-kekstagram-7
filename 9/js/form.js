@@ -1,0 +1,95 @@
+import { isEscapeKey } from './util.js';
+
+const MAX_HASHTAG_COUNT = 5;
+const MAX_COMMENT_LENGTH = 140;
+const VALID_HASHTAG_PATTERN = /^#[a-zа-яё0-9]{1,19}$/i;
+
+const ErrorMessage = {
+  INVALID_FORMAT: 'Хэш-тег должен начинаться с #, состоять из букв и чисел и быть не длиннее 20 символов',
+  INVALID_COUNT: `Нельзя указать больше ${MAX_HASHTAG_COUNT} хэш-тегов`,
+  NOT_UNIQUE: 'Хэш-теги не должны повторяться',
+  INVALID_COMMENT: `Длина комментария не может составлять больше ${MAX_COMMENT_LENGTH} символов`,
+};
+
+const bodyElement = document.body;
+const formElement = document.querySelector('.img-upload__form');
+const fileInputElement = formElement.querySelector('.img-upload__input');
+const overlayElement = formElement.querySelector('.img-upload__overlay');
+const cancelButtonElement = formElement.querySelector('.img-upload__cancel');
+const hashtagsInputElement = formElement.querySelector('.text__hashtags');
+const descriptionInputElement = formElement.querySelector('.text__description');
+
+const pristine = new Pristine(formElement, {
+  classTo: 'img-upload__field-wrapper',
+  errorTextParent: 'img-upload__field-wrapper',
+  errorTextClass: 'img-upload__field-wrapper--error',
+});
+
+const normalizeTags = (tagString) => tagString
+  .trim()
+  .split(' ')
+  .filter((tag) => Boolean(tag.length));
+
+const hasValidTags = (value) => normalizeTags(value).every((tag) => VALID_HASHTAG_PATTERN.test(tag));
+
+const hasValidCount = (value) => normalizeTags(value).length <= MAX_HASHTAG_COUNT;
+
+const hasUniqueTags = (value) => {
+  const lowerCaseTags = normalizeTags(value).map((tag) => tag.toLowerCase());
+  return lowerCaseTags.length === new Set(lowerCaseTags).size;
+};
+
+const isCommentValid = (value) => value.length <= MAX_COMMENT_LENGTH;
+
+const isTextFieldFocused = () =>
+  document.activeElement === hashtagsInputElement ||
+  document.activeElement === descriptionInputElement;
+
+const closeUploadForm = () => {
+  formElement.reset();
+  pristine.reset();
+  overlayElement.classList.add('hidden');
+  bodyElement.classList.remove('modal-open');
+  document.removeEventListener('keydown', onDocumentKeydown);
+  cancelButtonElement.removeEventListener('click', onCancelButtonClick);
+};
+
+const openUploadForm = () => {
+  overlayElement.classList.remove('hidden');
+  bodyElement.classList.add('modal-open');
+  document.addEventListener('keydown', onDocumentKeydown);
+  cancelButtonElement.addEventListener('click', onCancelButtonClick);
+};
+
+function onDocumentKeydown(evt) {
+  if (isEscapeKey(evt) && !isTextFieldFocused()) {
+    evt.preventDefault();
+    closeUploadForm();
+  }
+}
+
+function onCancelButtonClick() {
+  closeUploadForm();
+}
+
+const onFileInputChange = () => {
+  openUploadForm();
+};
+
+const onFormSubmit = (evt) => {
+  if (!pristine.validate()) {
+    evt.preventDefault();
+  }
+};
+
+const initUploadForm = () => {
+  pristine.addValidator(hashtagsInputElement, hasValidTags, ErrorMessage.INVALID_FORMAT, 1, true);
+  pristine.addValidator(hashtagsInputElement, hasUniqueTags, ErrorMessage.NOT_UNIQUE, 2, true);
+  pristine.addValidator(hashtagsInputElement, hasValidCount, ErrorMessage.INVALID_COUNT, 3, true);
+  pristine.addValidator(descriptionInputElement, isCommentValid, ErrorMessage.INVALID_COMMENT);
+
+  fileInputElement.addEventListener('change', onFileInputChange);
+  formElement.addEventListener('submit', onFormSubmit);
+};
+
+export { initUploadForm };
