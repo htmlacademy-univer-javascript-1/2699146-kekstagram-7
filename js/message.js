@@ -17,6 +17,7 @@ const showAlert = (message) => {
   alertContainer.style.textAlign = 'center';
   alertContainer.style.backgroundColor = '#ff4d4d';
   alertContainer.textContent = message;
+  alertContainer.classList.add('data-error');
 
   document.body.append(alertContainer);
 

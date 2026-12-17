@@ -1,4 +1,4 @@
-const EFFECTS = {
+const effectToSettings = {
   none: {
     style: '',
     min: 0,
@@ -43,7 +43,7 @@ const EFFECTS = {
   },
 };
 
-const DEFAULT_EFFECT = EFFECTS.none;
+const DEFAULT_EFFECT = effectToSettings.none;
 
 const imagePreviewElement = document.querySelector('.img-upload__preview img');
 const effectsElement = document.querySelector('.effects');
@@ -95,7 +95,7 @@ const onEffectsChange = (evt) => {
   if (!evt.target.classList.contains('effects__radio')) {
     return;
   }
-  chosenEffect = EFFECTS[evt.target.value];
+  chosenEffect = effectToSettings[evt.target.value];
   updateSlider();
 };
 

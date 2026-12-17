@@ -48,8 +48,8 @@ const hasValidTags = (value) => normalizeTags(value).every((tag) => VALID_HASHTA
 const hasValidCount = (value) => normalizeTags(value).length <= MAX_HASHTAG_COUNT;
 
 const hasUniqueTags = (value) => {
-  const lowerCaseTags = normalizeTags(value).map((tag) => tag.toLowerCase());
-  return lowerCaseTags.length === new Set(lowerCaseTags).size;
+  const tags = normalizeTags(value.toLowerCase());
+  return tags.length === new Set(tags).size;
 };
 
 const isCommentValid = (value) => value.length <= MAX_COMMENT_LENGTH;
@@ -101,7 +101,7 @@ const onFileInputChange = () => {
   const file = fileInputElement.files[0];
   if (file) {
     const fileName = file.name.toLowerCase();
-    const matches = FILE_TYPES.some((it) => fileName.endsWith(it));
+    const matches = FILE_TYPES.some((type) => fileName.endsWith(type));
 
     if (matches) {
       const url = URL.createObjectURL(file);
@@ -109,9 +109,9 @@ const onFileInputChange = () => {
       effectsPreviews.forEach((preview) => {
         preview.style.backgroundImage = `url('${url}')`;
       });
+      openUploadForm();
     }
   }
-  openUploadForm();
 };
 
 const onFormSubmit = (evt) => {
